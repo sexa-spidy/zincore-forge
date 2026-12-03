@@ -1,7 +1,7 @@
 {
   "violet": {
     "kernel_repo": "https://github.com/sexa-spidy/aetheris-kernel.git",
-    "kernel_branch": "17",
+    "kernel_branch": "elts-4.19.325",
     "defconfig": "nemesis_defconfig",
     "kernel_version": "4.19",
     "arch": "arm64",
