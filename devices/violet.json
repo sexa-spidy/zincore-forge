@@ -1,11 +1,11 @@
 {
   "violet": {
-    "kernel_repo": "https://github.com/sexa-spidy/aetheris-kernel.git",
-    "kernel_branch": "elts-4.19.325",
+    "kernel_repo": "https://github.com/sexa-spidy/Nemesis_kernel_violet.git",
+    "kernel_branch": "cnb",
     "defconfig": "nemesis_defconfig",
-    "kernel_version": "4.19",
+    "kernel_version": "4.14",
     "arch": "arm64",
-    "kernel_name": "Aetheris",
+    "kernel_name": "Nemesis-hentai",
 
     "clang_version": "r563880c",
     "clang_branch": "android16-qpr2-release",
