@@ -15,6 +15,9 @@ DEVICE_JSON="devices/${DEVICE}.json"
 KERNEL_VERSION=$(read_field kernel_version)
 [ -n "$KERNEL_VERSION" ] || die "kernel_version missing in $DEVICE_JSON"
 
+# ── NEW: NoMount setup script URL (pinned to dev branch) ──
+NOMOUNT_SETUP_URL="https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh"
+
 # Clone + pin dependencies BEFORE executing anything from them
 WORKDIR="$(pwd)"
 KSU_SRC="${WORKDIR}/.zincore_deps/bakasu"
@@ -99,6 +102,15 @@ bash "${SUSFS_SRC}/Patches/susfs_inline_hook_patches.sh" | tee /tmp/zincore_susf
 grep -o "Current susfs patch version:[0-9.]*" /tmp/zincore_susfs_hook.log | head -1 | sed 's/Current susfs patch version://' > "${WORKDIR}/${DEVICE}-susfs-version.txt" || true
 [ -s "${WORKDIR}/${DEVICE}-susfs-version.txt" ] || die "SuSFS hook script ran but no patch version was found in /tmp/zincore_susfs_hook.log, the version grep may be out of date"
 
+# ── NEW: NoMount built-in integration ──
+log "Integrating NoMount (built-in, VFS layer)"
+curl -fsSL "$NOMOUNT_SETUP_URL" | bash -
+
+# Verify the setup script actually created the integration files
+[ -d "fs/nomount" ] || die "NoMount setup finished but fs/nomount/ was not created — check $NOMOUNT_SETUP_URL"
+[ -f "fs/nomount/Kconfig" ] || die "NoMount setup finished but fs/nomount/Kconfig is missing"
+log "NoMount integrated: fs/nomount/ present"
+
 # Static symbol exports required by BakaSU
 log "Patching static symbol exports required by BakaSU"
 
@@ -149,6 +161,9 @@ fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS"
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG"
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_OPEN_REDIRECT"
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MAP"
+
+# ── NEW: NoMount config ──
+fragment_add "$FRAGMENT_FILE" "-e CONFIG_NOMOUNT"
 
 # THREAD_INFO_IN_TASK is conditionally required
 if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
