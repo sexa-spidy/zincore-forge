@@ -15,8 +15,9 @@ DEVICE_JSON="devices/${DEVICE}.json"
 KERNEL_VERSION=$(read_field kernel_version)
 [ -n "$KERNEL_VERSION" ] || die "kernel_version missing in $DEVICE_JSON"
 
-# ── NEW: NoMount setup script URL (pinned to dev branch) ──
-NOMOUNT_SETUP_URL="https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh"
+# ── NoMount v2.3.1 (PINNED to commit 6849f00a342b80338fb4398765f75f014dbcd557) ──
+NOMOUNT_COMMIT="6849f00a342b80338fb4398765f75f014dbcd557"
+NOMOUNT_SETUP_URL="https://raw.githubusercontent.com/maxsteeel/nomount/${NOMOUNT_COMMIT}/kernel/setup.sh"
 
 # Clone + pin dependencies BEFORE executing anything from them
 WORKDIR="$(pwd)"
@@ -102,8 +103,8 @@ bash "${SUSFS_SRC}/Patches/susfs_inline_hook_patches.sh" | tee /tmp/zincore_susf
 grep -o "Current susfs patch version:[0-9.]*" /tmp/zincore_susfs_hook.log | head -1 | sed 's/Current susfs patch version://' > "${WORKDIR}/${DEVICE}-susfs-version.txt" || true
 [ -s "${WORKDIR}/${DEVICE}-susfs-version.txt" ] || die "SuSFS hook script ran but no patch version was found in /tmp/zincore_susfs_hook.log, the version grep may be out of date"
 
-# ── NEW: NoMount built-in integration ──
-log "Integrating NoMount (built-in, VFS layer)"
+# ── NoMount built-in integration (PINNED v2.3.1) ──
+log "Integrating NoMount (built-in, pinned to ${NOMOUNT_COMMIT:0:7})"
 curl -fsSL "$NOMOUNT_SETUP_URL" | bash -
 
 # Verify the setup script actually created the integration files
@@ -162,7 +163,7 @@ fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG"
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_OPEN_REDIRECT"
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MAP"
 
-# ── NEW: NoMount config ──
+# ── NoMount config (built-in) ──
 fragment_add "$FRAGMENT_FILE" "-e CONFIG_NOMOUNT"
 
 # THREAD_INFO_IN_TASK is conditionally required
